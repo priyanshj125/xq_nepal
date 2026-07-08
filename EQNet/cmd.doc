@@ -1,0 +1,13 @@
+﻿cd ~/Desktop/phasenet+/EQNet
+
+python predict.py \
+  --model phasenet_plus \
+  --data_list waveforms.csv \
+  --data_path waveforms/ \
+  --result_path results/ \
+  --format mseed \
+  --add_polarity \
+  --min_prob 0.3 \
+  --batch_size 1 \
+  --workers 0 \
+  --device cpu
