@@ -1,0 +1,14 @@
+waveforms/
+nepal_seismic_data/
+*.mseed
+*.zip
+*.npy
+*.pt
+*.pth
+*.h5
+*.ckpt
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+FocoNet/
