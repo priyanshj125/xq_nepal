@@ -86,13 +86,57 @@ fetch/
 
 ### Requirements
 
-- Python ≥ 3.10
-- A CUDA-capable GPU is strongly recommended for EQNet (CPU works, just slower)
-- conda for environment management
+#### System requirements
+
+| Requirement | Minimum | Recommended |
+|---|---|---|
+| Python | 3.10 | 3.11 or 3.12 |
+| RAM | 8 GB | 16 GB+ |
+| GPU | — | NVIDIA GPU with CUDA 11.8+ |
+| Disk space | 5 GB | 20 GB+ (for waveform data) |
+| OS | Linux / macOS | Linux (Ubuntu 22.04+) |
+
+> **Note:** EQNet inference works on CPU but is significantly slower. FocoNet is light enough to run comfortably on CPU.
+
+---
+
+#### EQNet — Python packages
+
+These are installed from `EQNet/requirements.txt`:
+
+| Package | Version | Purpose |
+|---|---|---|
+| `torch` | ≥ 2.0 | Deep learning framework |
+| `torchvision` | ≥ 0.15 | Model utilities |
+| `numpy` | ≥ 1.24 | Array operations |
+| `scipy` | ≥ 1.10 | Signal processing |
+| `h5py` | ≥ 3.8 | HDF5 dataset loading |
+| `matplotlib` | ≥ 3.7 | Waveform figure plotting |
+| `pandas` | ≥ 2.0 | CSV I/O for picks and events |
+| `tqdm` | ≥ 4.65 | Progress bars during inference |
+| `fsspec` | ≥ 2023.1 | Remote/cloud file access |
+| `obspy` | ≥ 1.4 | MiniSEED I/O, instrument response |
+
+---
+
+#### FocoNet — Python packages
+
+| Package | Version | Purpose |
+|---|---|---|
+| `numpy` | **== 1.26** ⚠️ | Array operations (must be < 2.0) |
+| `torch` | ≥ 2.0 | Transformer model inference |
+| `scikit-learn` | ≥ 1.3 | Metrics and data utilities |
+| `pyrocko` | latest | Seismological utilities |
+| `obspy` | ≥ 1.4 | MiniSEED I/O, StationXML, TauPy |
+| `pygmt` *(optional)* | ≥ 0.10 | Beach ball plots in notebooks |
+
+> ⚠️ **numpy must be < 2.0** for FocoNet. Using `numpy==1.26` is the safest choice.
+
+---
 
 ### Environment setup
 
-The two models have slightly different dependency trees, so I keep them in separate environments.
+The two models have different dependency trees, so I keep them in separate conda environments to avoid conflicts.
 
 **EQNet environment:**
 
@@ -100,13 +144,14 @@ The two models have slightly different dependency trees, so I keep them in separ
 conda create -n eqnet python=3.10 -y
 conda activate eqnet
 
-# PyTorch (adjust CUDA version to match your driver)
+# PyTorch — adjust cu121 to match your CUDA driver version
+# Check yours with: nvidia-smi
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 
-# Everything else
+# All other dependencies from requirements.txt
 pip install -r EQNet/requirements.txt
 
-# Install eqnet as a local package so imports resolve
+# Install the eqnet package itself so local imports resolve
 pip install -e EQNet/
 ```
 
@@ -116,10 +161,24 @@ pip install -e EQNet/
 conda create -n foconet python=3.12 -y
 conda activate foconet
 
-pip install numpy==1.26 torch scikit-learn pyrocko obspy
+# numpy MUST be pinned to < 2.0
+pip install numpy==1.26
+pip install torch scikit-learn pyrocko obspy
 
-# Optional but recommended — needed for the check_result notebook
+# Optional — install PyGMT for beach ball visualization
 conda install -c conda-forge pygmt
+```
+
+**Quick check — verify both environments are working:**
+
+```bash
+# EQNet
+conda activate eqnet
+python -c "import torch, obspy, eqnet; print('EQNet OK — CUDA:', torch.cuda.is_available())"
+
+# FocoNet
+conda activate foconet
+python -c "import numpy, torch, obspy; print('FocoNet OK — numpy:', numpy.__version__)"
 ```
 
 ---
