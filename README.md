@@ -378,5 +378,5 @@ Thanks to the teams behind [EQNet](https://github.com/AI4EPS/EQNet) and [FocoNet
 ---
 
 <div align="center">
-<sub>Built with ☕ and seismic love · XQ Namaste Nepal Network</sub>
+<sub> XQ Namaste Nepal Network</sub>
 </div>
